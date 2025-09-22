@@ -17,6 +17,7 @@ add_subdirectory(${PDCURSES_SUBMODULE})
 
 
 set(SOURCE_FILES 
+    src/player.cpp
     src/gui.cpp
     src/deck.cpp
     src/blackjack.cpp

@@ -21,5 +21,5 @@ Go to root dir of repo
 New-Item build -ItemType Directory
 cd build
 cmake ../
-cmake --build .
+cmake --build --config Debug --target ALL_BUILD -j 16 .
 ```

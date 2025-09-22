@@ -17,7 +17,10 @@ struct Card
     std::string value;
 
     std::string ToString();
+    Card(Suit suit_, std::string value_);
+    Card(const Card& other);
     Card& operator=(const Card& other);
+    
 };
 
 
@@ -26,14 +29,14 @@ class Deck
 public:
     Deck(uint16_t n_decks = 1 , const std::string& name_ = "Default Deck" );
     Deck(const Deck& other);
-    ~Deck();
     Deck& operator=(const Deck& other);
 
     /// @brief Generates the deck
     void Regenerate(); 
 
-    /// @brief Shuffles the deck
-    void Shuffle();
+    /// @brief Shuffles the deck and the cut the last 10% of the cards
+    /// @param cut_pct percentage of cards to cut from the deck in float format
+    void Shuffle_n_cut(float cut_pct = 0.1f);
 
     /// @brief Picks the card on top of the deck and moves it to discard pile. Warning: user must free card memory
     /// @return The next card or NULL if no card remaining
@@ -50,6 +53,9 @@ public:
     /// @brief Converts the deck into a string
     /// @return string
     std::string ToString();
+
+    static uint8_t GetCardValue(const std::string&);
+    static std::string GetSuitString(Suit suit);
 
 private:
     std::vector<Card> discard_pile;

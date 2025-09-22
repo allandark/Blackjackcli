@@ -55,6 +55,7 @@ Card base_deck[]=
     {Suit::DIAMONDS, "D"},
     {Suit::DIAMONDS, "A"}
 };
+
 uint16_t base_deck_size = sizeof(base_deck)/sizeof(Card);
 
 std::string suit_strings[]=
@@ -64,6 +65,35 @@ std::string suit_strings[]=
     "Diamond",
     "Club"
 };
+
+std::map<std::string, uint8_t> card_value =
+{
+    {"1",1},
+    {"2",2},
+    {"3",3},
+    {"4",4},
+    {"5",5},
+    {"6",6},
+    {"7",7},
+    {"8",8},
+    {"9",9},
+    {"10",10},
+    {"J",11},
+    {"D",12},
+    {"K",13},
+};
+
+Card::Card(Suit suit_, std::string value_)
+{
+    suit = suit_;
+    value = value_;
+}
+
+Card::Card(const Card& other)
+{
+    suit = other.suit;
+    value = other.value;
+}
 
 std::string Card::ToString()
 {
@@ -96,10 +126,6 @@ Deck::Deck(const Deck& other)
     this->name = other.name;
 }
 
-Deck::~Deck()
-{
-}
-
 Deck& Deck::operator=(const Deck& other)
 {
     this->current_deck = other.current_deck;
@@ -109,12 +135,23 @@ Deck& Deck::operator=(const Deck& other)
     return *this;
 }
 
+
+uint8_t Deck::GetCardValue(const std::string& key)
+{
+    return card_value[key];
+}
+
+std::string Deck::GetSuitString(Suit suit)
+{
+    return suit_strings[suit];
+}
+
 void Deck::Regenerate()
 {
     current_deck.clear();
     discard_pile.clear();
     // pre allocate data
-    //current_deck.reserve(current_deck.size() + n_deck*base_deck_size);
+    current_deck.reserve(current_deck.size() + n_deck*base_deck_size);
     // Fill deck
     for(uint16_t i=0; i < n_deck; i++)
     {
@@ -123,10 +160,17 @@ void Deck::Regenerate()
 }
 
 
-void Deck::Shuffle()
+void Deck::Shuffle_n_cut(float cut_pct)
 {
+    // Shuffle
     auto rng = std::default_random_engine{};
     std::ranges::shuffle(current_deck, rng);
+
+    // Cut
+    size_t total_cards = current_deck.size() + discard_pile.size();
+    int cut_cards =  (int)( cut_pct* total_cards);
+    std::move(current_deck.end() - cut_cards, current_deck.end() ,std::back_inserter(discard_pile));
+
 }
 
 Card* Deck::PickCard()
@@ -138,7 +182,6 @@ Card* Deck::PickCard()
         std::move(current_deck.begin(), current_deck.begin()+1 ,std::back_inserter(discard_pile));
         current_deck.erase(current_deck.begin(),current_deck.begin()+1);
         card = &discard_pile.back();
-
     }
     return card;
 }
