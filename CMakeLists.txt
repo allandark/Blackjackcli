@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10.0)
 project(Blackjackcli VERSION 0.1.0 LANGUAGES C CXX)
-
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Path to your Git submodule
 set(PDCURSES_SUBMODULE "${CMAKE_CURRENT_SOURCE_DIR}/external/pdcurses")
@@ -16,7 +17,9 @@ add_subdirectory(${PDCURSES_SUBMODULE})
 
 
 set(SOURCE_FILES 
-    src/main.cpp
+    src/gui.cpp
+    src/deck.cpp
+    src/blackjack.cpp
 )
 
 add_executable(Blackjackcli ${SOURCE_FILES})

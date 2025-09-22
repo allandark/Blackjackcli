@@ -1,0 +1,172 @@
+#include "deck.h"
+
+Card base_deck[]= 
+{
+    {Suit::CLUBS, "1"},
+    {Suit::CLUBS, "2"},
+    {Suit::CLUBS, "3"},
+    {Suit::CLUBS, "4"},
+    {Suit::CLUBS, "5"},
+    {Suit::CLUBS, "6"},
+    {Suit::CLUBS, "7"},
+    {Suit::CLUBS, "8"},
+    {Suit::CLUBS, "9"},
+    {Suit::CLUBS, "10"},
+    {Suit::CLUBS, "J"},
+    {Suit::CLUBS, "D"},
+    {Suit::CLUBS, "A"},
+    {Suit::HEARTS, "1"},
+    {Suit::HEARTS, "2"},
+    {Suit::HEARTS, "3"},
+    {Suit::HEARTS, "4"},
+    {Suit::HEARTS, "5"},
+    {Suit::HEARTS, "6"},
+    {Suit::HEARTS, "7"},
+    {Suit::HEARTS, "8"},
+    {Suit::HEARTS, "9"},
+    {Suit::HEARTS, "10"},
+    {Suit::HEARTS, "J"},
+    {Suit::HEARTS, "D"},
+    {Suit::HEARTS, "A"},
+    {Suit::SPADES, "1"},
+    {Suit::SPADES, "2"},
+    {Suit::SPADES, "3"},
+    {Suit::SPADES, "4"},
+    {Suit::SPADES, "5"},
+    {Suit::SPADES, "6"},
+    {Suit::SPADES, "7"},
+    {Suit::SPADES, "8"},
+    {Suit::SPADES, "9"},
+    {Suit::SPADES, "10"},
+    {Suit::SPADES, "J"},
+    {Suit::SPADES, "D"},
+    {Suit::SPADES, "A"},
+    {Suit::DIAMONDS, "1"},
+    {Suit::DIAMONDS, "2"},
+    {Suit::DIAMONDS, "3"},
+    {Suit::DIAMONDS, "4"},
+    {Suit::DIAMONDS, "5"},
+    {Suit::DIAMONDS, "6"},
+    {Suit::DIAMONDS, "7"},
+    {Suit::DIAMONDS, "8"},
+    {Suit::DIAMONDS, "9"},
+    {Suit::DIAMONDS, "10"},
+    {Suit::DIAMONDS, "J"},
+    {Suit::DIAMONDS, "D"},
+    {Suit::DIAMONDS, "A"}
+};
+uint16_t base_deck_size = sizeof(base_deck)/sizeof(Card);
+
+std::string suit_strings[]=
+{
+    "Spades",
+    "Heart",
+    "Diamond",
+    "Club"
+};
+
+std::string Card::ToString()
+{
+    std::stringstream ss;
+    ss << suit_strings[suit] << ": " << value;
+    return ss.str();
+}
+
+Card& Card::operator=(const Card& other)
+{
+    suit = other.suit;
+    value = other.value;
+    return *this;
+}
+
+Deck::Deck(uint16_t n_decks_  , const std::string& name_  )
+{
+    name = name_;
+    n_deck = n_decks_;
+
+    
+    Regenerate();
+}
+
+Deck::Deck(const Deck& other)
+{
+    this->current_deck = other.current_deck;
+    this->discard_pile = other.discard_pile;
+    this->n_deck = other.n_deck;
+    this->name = other.name;
+}
+
+Deck::~Deck()
+{
+}
+
+Deck& Deck::operator=(const Deck& other)
+{
+    this->current_deck = other.current_deck;
+    this->discard_pile = other.discard_pile;
+    this->n_deck = other.n_deck;
+    this->name = other.name;
+    return *this;
+}
+
+void Deck::Regenerate()
+{
+    current_deck.clear();
+    discard_pile.clear();
+    // pre allocate data
+    //current_deck.reserve(current_deck.size() + n_deck*base_deck_size);
+    // Fill deck
+    for(uint16_t i=0; i < n_deck; i++)
+    {
+        std::copy(&base_deck[0], &base_deck[base_deck_size], std::back_inserter(current_deck));
+    }
+}
+
+
+void Deck::Shuffle()
+{
+    auto rng = std::default_random_engine{};
+    std::ranges::shuffle(current_deck, rng);
+}
+
+Card* Deck::PickCard()
+{
+    Card* card = nullptr;
+    if(current_deck.size() > 0)
+    {
+        
+        std::move(current_deck.begin(), current_deck.begin()+1 ,std::back_inserter(discard_pile));
+        current_deck.erase(current_deck.begin(),current_deck.begin()+1);
+        card = &discard_pile.back();
+
+    }
+    return card;
+}
+
+size_t Deck::CurrentCount()
+{
+    return current_deck.size();
+}
+
+size_t Deck::DiscardCount()
+{
+    return discard_pile.size();
+}
+
+std::string Deck::ToString()
+{
+    std::stringstream ss;
+    ss << name << std::endl;
+    ss << "Total cards: " << (current_deck.size() + discard_pile.size()) << std::endl;
+    ss << "Current Deck:" << std::endl;
+    for(auto card : current_deck)
+    {
+        ss << " " <<card.ToString() << std::endl;
+    }
+    ss << "Discard Pile:" << std::endl;
+    for(auto card : discard_pile)
+    {
+        ss << " " <<card.ToString() << std::endl;
+    }
+    return ss.str();
+}

@@ -11,11 +11,12 @@
 ### Build
 Setup git repo
 ```
-git clone
+git clone git@bitbucket.org:chefensfirma/blackjackcli.git
 git submodule update --init --recursive 
 ```
 
-CMake build (powershell) from root repo dir
+CMake build from powershell.  
+Go to root dir of repo
 ```
 New-Item build -ItemType Directory
 cd build
