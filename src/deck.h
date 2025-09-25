@@ -58,8 +58,8 @@ public:
     static std::string GetSuitString(Suit suit);
 
 private:
-    std::vector<Card> discard_pile;
-    std::vector<Card> current_deck;
+    std::vector<Card*> discard_pile;
+    std::vector<Card*> current_deck;
 
     uint16_t n_deck; // Number of decks used
     std::string name; // Name of deck

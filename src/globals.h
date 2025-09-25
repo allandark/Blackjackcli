@@ -11,7 +11,10 @@
 #include <string>
 #include <sstream>
 #include <map>
+#include <memory>
+#include <format>
 
 
+#define SAFE_DELETE(ptr) if(ptr) {delete ptr;}
 
 #endif // _GLOBALS_H_

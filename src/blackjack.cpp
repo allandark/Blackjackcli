@@ -1,15 +1,6 @@
 #include "blackjack.h"
 
 
-int main(int argc, char** argv){
-    int return_code = 0;
-    Game* g = Game::GetInstance();
-    return_code = g->Run();
-    return_code = Game::Shutdown();
-    return return_code;
-}
-
-
 Game* Game::instance = nullptr;
 Game* Game::GetInstance()
 {
@@ -26,15 +17,9 @@ int Game::Shutdown()
     return 0;
 }
 
-
 Game::Game()
 {
-    // Init curses
-    initscr();
-    cbreak();
-    // raw();
-    noecho();
-    start_color();
+    mGuiManager = new GuiManager;
 
     // Default config
     config = {
@@ -43,56 +28,59 @@ Game::Game()
         .cut_pct = 0.1f
     };
 
-    selected_choice = 0;
-    state = GameState::Ingame; //TODO
-    is_running = true;
+    mSelectedChoice = 0;
+    mGameState = NULL;
+    mUserState = NULL;
+    
 
-    // TEMP
     TransitionToInGame();
+    TransitionTo(new InGameState);
+    mIsRunning = true;
 }
 
 Game::~Game()
 {
-    if( deck)
-    {
-        delete deck;
-    }
-    
+    SAFE_DELETE(mGuiManager);
+    SAFE_DELETE(mDeck);
+    SAFE_DELETE(mGameState);
+    SAFE_DELETE(mUserState);
+
+
 }
 
 int16_t Game::Run()
 {
-    while(is_running)
+    while(mIsRunning)
     {
-        Draw();
-        HandleState();
+        mGameState->Update();
         HandleInput();
-
     }
-
     return 0;
 }
 
 void Game::HandleInput()
 {
-    int value = getch();
-    std::cout << "Choice: " << value << std::endl;
+    mSelectedChoice = getch();
 }
 
-void Game::HandleState()
+void Game::TransitionTo(GameState * state)
 {
-    switch (state)
+    if(mGameState != NULL)
     {
-    case MainMenu:
-        StateMainMenu();
-        break;
-    case Ingame:
-        StateInGame();
-        break;
-    case Postgame:
-        StatePostGame();
-        break;
+        delete mGameState;
     }
+    mGameState = state;
+    mGameState->set_context(this);
+}
+
+void Game::TransitionTo(UserState * state)
+{
+    if(mUserState != NULL)
+    {
+        delete mUserState;
+    }
+    mUserState = state;
+    mUserState->set_context(this);
 }
 
 void Game::SetConfig(const GameConfig& conf)
@@ -102,82 +90,102 @@ void Game::SetConfig(const GameConfig& conf)
     config.cut_pct = conf.cut_pct;
 }
 
-void Game::Draw()
+
+void Game::NextTurn()
 {
-
-}
-
-void Game::StateMainMenu()
-{
-
-}
-
-void Game::StateInGame()
-{
-
-}
-
-void Game::StatePostGame()
-{
-
-}
-
-void Game::TransitionToPostGame()
-{
-    delete dealer;
-    for(auto player : players)
-    {
-        delete player;
+    for(auto p : mPlayers)
+    {        
+        mTurnQueue.push(p);
     }
-    delete deck;
-}
+    mTurnQueue.push(mDealer);
 
-void Game::TransitionToInGame()
+    mCurrentPlayer = mTurnQueue.front();
+    mTurnQueue.pop();    
+    mGuiManager->Print(std::format("{}'s turn - Hit(h) or Stand(s)?",mCurrentPlayer->Name()));
+    
+}
+void Game::SetupGame()
 {
-    // Initialize game
-    std::cout   << "Staring game for " << config.n_players 
-                << " players" << std::endl;
-    dealer = new Player("Dealer");
+    // Initialize Players
+    mDealer = new Player("Dealer");
     for(uint16_t i=0; i < config.n_players; i++)
     {
         std::stringstream ss;
         ss << "Player" << (i+1);
-        players.push_back(new Player(ss.str()));
+        Player* p = new Player(ss.str());
+        mPlayers.push_back(p);        
     }
-    std::cout   << "Building " << config.n_decks 
-                << " Deck(s)" << ". Cutting: " 
-                << (int)(config.n_decks*52*config.cut_pct)
-                << " Cards" << std::endl;
-    deck = new Deck(config.n_decks);
-    deck->Regenerate();
-    deck->Shuffle_n_cut(config.cut_pct);
-    std::cout << "Game Ready! " <<  players[0]->Name() << "'s turn" << std::endl;
+    // Build deck
+    mDeck = new Deck(config.n_decks);
+    mDeck->Regenerate();
+    mDeck->Shuffle_n_cut(config.cut_pct);
 }
 
-void Game::TestDeck()
+
+void Game::UserStateHandler()
 {
-    // TEMP
-    // TODO: load deck from config
-    deck = new Deck(1);
-    deck->Shuffle_n_cut();
-    int i=0;
-    // END
-    while(is_running)
-    {
-        auto cc = deck->CurrentCount();
-        auto dc = deck->DiscardCount();
-        Card* card = deck->PickCard();
-        std::cout << deck->ToString();
-
-        std::cin.get();
-
-        i++;
-        if(i==10)
-        {
-            std::cout << "Regenerating deck" << std::endl;
-            deck->Regenerate();
-            deck->Shuffle_n_cut();
-            i = 0;
-        }
-    }
+    mUserState->Update();
 }
+
+bool Game::CheckForBust(Player* player)
+{
+    return player->CalculateValue() > 21;
+}
+
+Player * Game::FindWinner()
+{
+    int p_value = mPlayers[0]->CalculateValue();
+    int d_value = mDealer->CalculateValue();
+    if (    p_value > 21 || 
+            d_value == p_value ||
+            (d_value > p_value && d_value < 22))
+    {
+        mGuiManager->Print("Dealer won the game!");
+        return mDealer;
+    }
+    else
+    {
+        mGuiManager->Print("Player won the game!");
+        return mPlayers[0];
+    } 
+}
+
+
+void Game::TransitionToInGame()
+{
+
+    SetupGame();   
+    NextTurn();
+    // Deal cards
+    Turn();
+    mGuiManager->PlayerHand(mCurrentPlayer->Hand());
+    mCurrentPlayer = mTurnQueue.front();
+    mTurnQueue.pop();
+    Turn();
+    mGuiManager->DealerHand(mCurrentPlayer->Hand());
+    NextTurn();    
+    TransitionTo(new IdleState);
+}
+
+void Game::TransitionToPostGame()
+{
+    delete mDealer;
+    for(auto player : mPlayers)
+    {
+        delete player;
+    }
+    delete mDeck;
+}
+
+void Game::Turn()
+{
+    if(mCurrentPlayer->first_turn){
+        mCurrentPlayer->GiveCard(mDeck->PickCard());
+        mCurrentPlayer->first_turn = false;
+    }
+    mCurrentPlayer->GiveCard(mDeck->PickCard());
+    uint8_t value = mCurrentPlayer->CalculateValue();
+    mCurrentPlayer->status = PlayerStatus::IDLE;   
+}
+
+

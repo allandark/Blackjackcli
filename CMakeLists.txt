@@ -17,12 +17,15 @@ add_subdirectory(${PDCURSES_SUBMODULE})
 
 
 set(SOURCE_FILES 
+    src/state.cpp
     src/player.cpp
     src/gui.cpp
     src/deck.cpp
     src/blackjack.cpp
+    src/main.cpp
 )
 
 add_executable(Blackjackcli ${SOURCE_FILES})
 target_link_libraries(Blackjackcli PRIVATE pdcurses)
+target_include_directories(Blackjackcli PRIVATE  src)
 

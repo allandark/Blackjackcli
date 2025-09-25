@@ -148,14 +148,26 @@ std::string Deck::GetSuitString(Suit suit)
 
 void Deck::Regenerate()
 {
+    
+    for(auto card : current_deck)
+    {
+        delete card;
+    }
     current_deck.clear();
+    for(auto card: discard_pile)
+    {
+        delete card;
+    }
     discard_pile.clear();
-    // pre allocate data
-    current_deck.reserve(current_deck.size() + n_deck*base_deck_size);
+    
     // Fill deck
     for(uint16_t i=0; i < n_deck; i++)
     {
-        std::copy(&base_deck[0], &base_deck[base_deck_size], std::back_inserter(current_deck));
+        for(auto bd_card : base_deck)
+        {
+            Card* card = new Card(bd_card);
+            current_deck.push_back(card);
+        }
     }
 }
 
@@ -181,7 +193,7 @@ Card* Deck::PickCard()
         
         std::move(current_deck.begin(), current_deck.begin()+1 ,std::back_inserter(discard_pile));
         current_deck.erase(current_deck.begin(),current_deck.begin()+1);
-        card = &discard_pile.back();
+        card = discard_pile.back();
     }
     return card;
 }
@@ -204,12 +216,12 @@ std::string Deck::ToString()
     ss << "Current Deck:" << std::endl;
     for(auto card : current_deck)
     {
-        ss << " " <<card.ToString() << std::endl;
+        ss << " " <<card->ToString() << std::endl;
     }
     ss << "Discard Pile:" << std::endl;
     for(auto card : discard_pile)
     {
-        ss << " " <<card.ToString() << std::endl;
+        ss << " " <<card->ToString() << std::endl;
     }
     return ss.str();
 }

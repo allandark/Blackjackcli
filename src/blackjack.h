@@ -1,11 +1,18 @@
 #ifndef _BLACKJACK_H_
 #define _BLACKJACK_H_
+
+#include <curses.h>
+#include <queue>
+
 #include "globals.h"
 #include "deck.h"
 #include "player.h"
-#include <curses.h>
+#include "gui.h"
+#include "state.h"
 
-// TODO: use
+
+
+// TODO: use  // NOLINT
 struct GameConfig
 {
     uint8_t n_players;
@@ -13,67 +20,90 @@ struct GameConfig
     float cut_pct;
 };
 
-enum GameState
-{
-    MainMenu = 0,
-    Ingame,
-    Postgame
-};
+
 
 class Game
 {
-protected:
+ protected:
     Game();
     ~Game();
 
     static Game* instance;
-    
-public:
+
+ public:
     // Singleton
-    Game(Game &other) = delete;
+    Game(const Game &other) = delete;
     void operator=(const Game &) = delete;
     static Game* GetInstance();
     static int Shutdown();
 
-    // Application layer
-    int16_t LoadConfig(); // TODO: create game config
+    // Game layer
+    // TODO: create game config // NOLINT
+    int16_t LoadConfig();
     int16_t Run();
 
-    // TEMP:
-    void TestDeck();
 
+    void TransitionTo(GameState * state);
+    void TransitionTo(UserState * state);
+    
 
     // Game Layer
     void HandleInput();
 
-    void HandleState();
-    void StateMainMenu();
-    void StateInGame();
-    void StatePostGame();
+    void UserStateHandler();
+
+    void NextTurn();
+    void SetupGame();
+
+    void Turn();
+
+    bool CheckForBust(Player* player);
+    Player * FindWinner();
 
     // InGame
-    void TransitionToInGame();
+    void TransitionToInGame(); 
     void TransitionToPostGame();
 
     void SetConfig(const GameConfig& conf);
 
+
+    
+   
+
+    // GUI
     void Draw();
 
-private:
-    bool is_running;
-    Deck* deck;
+        // TEMP:
+    void TestDeck();
 
-    GameState state;
+ public:
+    int mSelectedChoice;
+        // Ingame
+    std::vector<Player*> mPlayers;
+    Player* mDealer, *mCurrentPlayer;
+    std::queue<Player*> mTurnQueue;
+    
+    // GUI
+    GuiManager * mGuiManager;
+
+
+ private:
+    bool mIsRunning;
+    Deck* mDeck;
+
+    UserState* mUserState;
+    GameState* mGameState;
 
     GameConfig config;
-    int selected_choice;
+    
+    int NO_CHOICE = -1;
 
-    std::vector<Player*> players;
-    Player* dealer;
 
+
+
+
+    // UserState user_state = UserState::Idle;
 };
 
 
-
-
-#endif //_BLACKJACK_H_
+#endif // SRC_BLACKJACK_H_  // NOLINT

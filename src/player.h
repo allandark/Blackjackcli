@@ -2,6 +2,15 @@
 #define _PLAYER_H_
 #include "globals.h"
 #include "deck.h"
+
+enum PlayerStatus
+{
+    IDLE,
+    HIT,
+    STAND,
+    BUST
+};
+
 class Player
 {
 public:
@@ -17,13 +26,19 @@ public:
 
     /// @brief Gives card to player
     /// @param card 
-    void GiveCard(const Card& card);
+    void GiveCard( Card* card);
+
+    void DealerTurn();
 
     inline const std::string& Name() {return name;}
+    inline const std::vector<Card*> Hand() { return hand;}
+    PlayerStatus status;
 
+    bool first_turn = true;
 private:
-    std::vector<Card> hand;
+    std::vector<Card*> hand;
     std::string name;
+    
 
 };
 

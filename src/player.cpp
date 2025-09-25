@@ -3,6 +3,7 @@
 Player::Player(const std::string& name_)
 {
     name =name_;
+    status = PlayerStatus::IDLE;
 }
 Player::~Player()
 {
@@ -18,15 +19,15 @@ void Player::Reset()
 uint8_t Player::CalculateValue()
 {
     uint8_t value = 0;
-    std::vector<Card> aces;
+    std::vector<Card*> aces;
     for(auto card : hand)
     {
-        if(card.value == "A"){
+        if(card->value == "A"){
             aces.push_back(card);
         }
         else 
         {
-            value += Deck::GetCardValue( card.value);
+            value += Deck::GetCardValue( card->value);
         }        
     }
     if(aces.size() > 0)
@@ -47,8 +48,20 @@ uint8_t Player::CalculateValue()
     return value;
 }
 
-
-void Player::GiveCard(const Card& card)
+void Player::DealerTurn()
 {
+    // TODO make smarter
+    status = PlayerStatus::STAND; 
+}
+
+
+void Player::GiveCard(Card* card)
+{
+    if(card == NULL)
+    {
+        std::cout << "Warning Null card received"<< std::endl;
+        return;
+    }
     hand.push_back(card);
+    //std::cout << name << " received: " << card->ToString() << std::endl;
 }
