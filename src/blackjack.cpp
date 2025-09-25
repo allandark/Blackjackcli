@@ -32,9 +32,8 @@ Game::Game()
     mGameState = NULL;
     mUserState = NULL;
     
-
-    TransitionToInGame();
-    TransitionTo(new InGameState);
+    mGuiManager->InGame(false);
+    TransitionTo(new MainMenuState);
     mIsRunning = true;
 }
 
@@ -52,6 +51,7 @@ int16_t Game::Run()
 {
     while(mIsRunning)
     {
+        mGuiManager->Update();
         mGameState->Update();
         HandleInput();
     }
@@ -101,7 +101,7 @@ void Game::NextTurn()
 
     mCurrentPlayer = mTurnQueue.front();
     mTurnQueue.pop();    
-    mGuiManager->Print(std::format("{}'s turn - Hit(h) or Stand(s)?",mCurrentPlayer->Name()));
+    mGuiManager->SetLogText(std::format("{}'s turn - Hit(h) or Stand(s)?",mCurrentPlayer->Name()));
     
 }
 void Game::SetupGame()
@@ -127,6 +127,7 @@ void Game::UserStateHandler()
     mUserState->Update();
 }
 
+
 bool Game::CheckForBust(Player* player)
 {
     return player->CalculateValue() > 21;
@@ -140,12 +141,12 @@ Player * Game::FindWinner()
             d_value == p_value ||
             (d_value > p_value && d_value < 22))
     {
-        mGuiManager->Print("Dealer won the game!");
+        mGuiManager->SetLogText("Dealer won the game!");
         return mDealer;
     }
     else
     {
-        mGuiManager->Print("Player won the game!");
+        mGuiManager->SetLogText("Player won the game!");
         return mPlayers[0];
     } 
 }
@@ -153,28 +154,30 @@ Player * Game::FindWinner()
 
 void Game::TransitionToInGame()
 {
-
+    mGuiManager->InGame(true);
     SetupGame();   
     NextTurn();
     // Deal cards
     Turn();
-    mGuiManager->PlayerHand(mCurrentPlayer->Hand());
+    mGuiManager->SetPlayerHand(mCurrentPlayer->Hand());
     mCurrentPlayer = mTurnQueue.front();
     mTurnQueue.pop();
     Turn();
-    mGuiManager->DealerHand(mCurrentPlayer->Hand());
+    mGuiManager->SetDealerHand(mCurrentPlayer->Hand());
     NextTurn();    
     TransitionTo(new IdleState);
 }
 
-void Game::TransitionToPostGame()
+void Game::TransitionToMainMenu()
 {
-    delete mDealer;
+    SAFE_DELETE(mDealer);
     for(auto player : mPlayers)
     {
-        delete player;
+        SAFE_DELETE( player);
     }
-    delete mDeck;
+    mPlayers.clear();
+    SAFE_DELETE(mDeck);
+    mGuiManager->InGame(false);
 }
 
 void Game::Turn()

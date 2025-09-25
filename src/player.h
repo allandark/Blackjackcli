@@ -2,6 +2,7 @@
 #define _PLAYER_H_
 #include "globals.h"
 #include "deck.h"
+#include "state.h"
 
 enum PlayerStatus
 {
@@ -30,14 +31,16 @@ public:
 
     void DealerTurn();
 
-    inline const std::string& Name() {return name;}
-    inline const std::vector<Card*> Hand() { return hand;}
+ 
+    inline const std::string& Name() {return mName;}
+    inline const std::vector<Card*> Hand() { return mHand;}
     PlayerStatus status;
 
     bool first_turn = true;
 private:
-    std::vector<Card*> hand;
-    std::string name;
+    std::vector<Card*> mHand;
+    std::string mName;
+    
     
 
 };

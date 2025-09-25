@@ -23,3 +23,12 @@ cd build
 cmake ../
 cmake --build --config Debug --target ALL_BUILD -j 16 .
 ```
+
+### Docs
+To generate documentation call:
+```
+doxygen Doxyfile
+```
+It requires:
+- [graphviz](https://graphviz.org/download)
+- [doxygen](https://www.doxygen.nl/download.html)

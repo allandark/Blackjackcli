@@ -4,80 +4,113 @@
 #include <vector>
 #include <string>
 
+
 // Forward declarations
 struct Card;
-class GuiComponent;
-class GuiEvent;
 
-class IGuiMediator
+
+class UIInGameState
 {
 public:
-    virtual void notify(const GuiComponent& sender, const GuiEvent& event) = 0;
-private:
+    std::vector<Card*> dealerHand;
+    bool dealerHandRevealed;
+    bool dealerStand;
+    std::vector<Card*> playerHand;
+    bool playerStand;
+    std::string logText;
+    bool initialized;
+public:
+    UIInGameState() = default;
+    UIInGameState(const UIInGameState& other);
+    UIInGameState& operator=(const UIInGameState& other);
+    bool operator!=(const UIInGameState& other);
 };
 
-struct CardComponent
+class GuiScreen
 {
-    WINDOW* win;
-    Card* card;
-    bool revealed;
+public:
+    virtual void Update() = 0;
+    virtual void Show(bool show) = 0;
+protected:
+    virtual void CreateWindow(WINDOW** win,int height,int width, int y, int x );
+    int mScreenWidth, mScreenHeight; 
+    bool mShow;
 };
 
-class GuiManager : IGuiMediator
+class GuiInGameScreen : public GuiScreen
+{
+public:
+    GuiInGameScreen();
+    virtual void Update() override;
+    virtual void Show(bool show) override;
+
+    void SetDealerHand(std::vector<Card*> hand , bool revealed = false); 
+    void SetPlayerHand(std::vector<Card*> hand);
+    void SetLogText(const std::string& str);
+    void RegenerateScreen();
+private:
+    
+    void DrawDealerHand();
+    void DrawPlayerHand();
+    void DrawLogText();
+    void DrawCard( Card* card, int id, bool face_up, bool player);
+    
+    std::string GeneratePattern(bool even);
+    
+private:
+    int mLogWinHeight, mlogWinWidth;
+    int mBoardWinHeight, mBoardWinWidth;
+    int mCardWidth, mCardHeight;
+    int mRedColor, mBlackColor; 
+    WINDOW* mLogWindow, *mBoardWindow;
+    WINDOW* mDealerCardWindows[10];
+    WINDOW* mPlayerCardWindows[10];
+    UIInGameState mInGameState, mInGamePreviousState;
+
+};
+
+class GuiInGameMenu : public GuiScreen
+{
+public:
+    GuiInGameMenu();
+    virtual void Update() override;
+    virtual void Show(bool show) override;
+
+    void SetMenuSelection(int selected);
+    void RegenerateScreen();
+private:
+    
+    void DrawMenu();
+private:
+    WINDOW* mWindow;
+    int mSelected, mPreviousSelected;
+    int mWinHeight, mWinWidth;
+};
+
+class GuiManager 
 {
 public:
     GuiManager();
     ~GuiManager();
-    virtual void notify(const GuiComponent& sender, const GuiEvent& event) override;
 
+    void Update();
+    void Clear();
 
-    void DealerHand(std::vector<Card*> hand);
-    void RevealDealerHand(std::vector<Card*> hand);
-    void PlayerHand(std::vector<Card*> hand);
+    void SetDealerHand(std::vector<Card*> hand , bool revealed = false); 
+    void SetPlayerHand(std::vector<Card*> hand);
+    void SetLogText(const std::string& str);
 
-    void Print(const std::string& str);
+    void InGame(bool in_game);
 
-
-    
 private:
-    void CreateWindow(WINDOW** win,int height,int width, int y, int x );
-    void CreateCardSlots();
-    void SetCard( Card* card, int id, bool face_up, bool player);
+    int mScreenWidth, mScreenHeight;
+    bool mInGame;
 
-    std::string GeneratePattern(bool even);
-    
-private:
-    int screen_width, screen_height;
-    int log_win_height, log_win_width;
-    int board_win_height, board_win_width;
-    int card_width, card_height;
-    int red_color, black_color; 
-    WINDOW* log_win, *board_win;
-    WINDOW* dealer_card_wins[10];
-    WINDOW* player_card_wins[10];
+    GuiInGameScreen* mInGameScreen;
+    GuiInGameMenu* mInGameMenu;
+
 };
 
-
-
-class GuiComponent
-{
-public:
-    GuiComponent(GuiManager* manager_);
-protected:
-    GuiManager *manager;
-};
-
-class GuiEvent
-{
-public:
-private:
-};
-
-class GuiCard
-{
-public:
-private:
-};
 
 
 #endif // _GUI_H_

@@ -51,18 +51,17 @@ class Game
     void HandleInput();
 
     void UserStateHandler();
+    void MainMenuHandler();
 
     void NextTurn();
     void SetupGame();
-
     void Turn();
-
     bool CheckForBust(Player* player);
     Player * FindWinner();
 
     // InGame
     void TransitionToInGame(); 
-    void TransitionToPostGame();
+    void TransitionToMainMenu();
 
     void SetConfig(const GameConfig& conf);
 

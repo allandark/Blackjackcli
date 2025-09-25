@@ -2,6 +2,7 @@
 #define _STATE_H_
 
 class Game;
+class Player;
 
 class BaseState
 {
@@ -17,11 +18,6 @@ public:
 
 class GameState : public BaseState {};
 
-class MainMenuState : public GameState
-{
-public:
-    void Update() override;
-};
 
 class InGameState : public GameState
 {
@@ -29,7 +25,7 @@ public:
     void Update() override;
 };
 
-class PostState : public GameState
+class MainMenuState : public GameState
 {
 public:
     void Update() override;

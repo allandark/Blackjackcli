@@ -2,25 +2,25 @@
 
 Player::Player(const std::string& name_)
 {
-    name =name_;
+    mName =name_;
     status = PlayerStatus::IDLE;
 }
+
 Player::~Player()
 {
 
 }
 
-
 void Player::Reset()
 {
-    hand.clear();
+    mHand.clear();
 }
 
 uint8_t Player::CalculateValue()
 {
     uint8_t value = 0;
     std::vector<Card*> aces;
-    for(auto card : hand)
+    for(auto card : mHand)
     {
         if(card->value == "A"){
             aces.push_back(card);
@@ -48,6 +48,7 @@ uint8_t Player::CalculateValue()
     return value;
 }
 
+
 void Player::DealerTurn()
 {
     // TODO make smarter
@@ -58,10 +59,8 @@ void Player::DealerTurn()
 void Player::GiveCard(Card* card)
 {
     if(card == NULL)
-    {
-        std::cout << "Warning Null card received"<< std::endl;
+    {        
         return;
     }
-    hand.push_back(card);
-    //std::cout << name << " received: " << card->ToString() << std::endl;
+    mHand.push_back(card);
 }
