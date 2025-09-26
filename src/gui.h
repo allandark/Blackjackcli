@@ -69,6 +69,12 @@ private:
 
 };
 
+enum MainMenuEntry
+{
+    START_GAME = 0,
+    QUIT_GAME
+};
+
 class GuiInGameMenu : public GuiScreen
 {
 public:
@@ -81,6 +87,7 @@ public:
 private:
     
     void DrawMenu();
+    void DrawTextHeighlighted(WINDOW** win, int x, int y,std::string str, bool highlight);
 private:
     WINDOW* mWindow;
     int mSelected, mPreviousSelected;
@@ -99,10 +106,12 @@ public:
     void SetDealerHand(std::vector<Card*> hand , bool revealed = false); 
     void SetPlayerHand(std::vector<Card*> hand);
     void SetLogText(const std::string& str);
+    void SetMenuSelection(int selected);
 
     void InGame(bool in_game);
 
 private:
+
     int mScreenWidth, mScreenHeight;
     bool mInGame;
 

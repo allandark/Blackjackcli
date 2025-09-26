@@ -3,7 +3,8 @@
 Player::Player(const std::string& name_)
 {
     mName =name_;
-    status = PlayerStatus::IDLE;
+    mState = PlayerState::IDLE;
+    mFirstTurn = true;
 }
 
 Player::~Player()
@@ -34,7 +35,6 @@ uint8_t Player::CalculateValue()
     {
         for( auto ace : aces)
         {
-            // TODO: make smarter
             if((value + 11) > 21)
             {
                 value += 1;
@@ -51,8 +51,14 @@ uint8_t Player::CalculateValue()
 
 void Player::DealerTurn()
 {
-    // TODO make smarter
-    status = PlayerStatus::STAND; 
+    uint8_t value = CalculateValue();
+    if( value > 16){
+        mState = PlayerState::STAND; 
+    } else 
+    {
+        mState = PlayerState::HIT;
+    }
+    
 }
 
 

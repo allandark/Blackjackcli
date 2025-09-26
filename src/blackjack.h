@@ -12,16 +12,16 @@
 
 
 
-// TODO: use  // NOLINT
+
 struct GameConfig
 {
-    uint8_t n_players;
-    uint8_t n_decks;
-    float cut_pct;
+    uint8_t n_players;  // Players in game (Allways 1)
+    uint8_t n_decks;    // Amount of decks used
+    float cut_pct;      // How big a percentage that should be cut from the deck(s) 
 };
 
 
-
+/// @brief Top level class handling application layer, game logic. Implemented as singleton.
 class Game
 {
  protected:
@@ -31,15 +31,18 @@ class Game
     static Game* instance;
 
  public:
-    // Singleton
+    // Singleton Creation
     Game(const Game &other) = delete;
     void operator=(const Game &) = delete;
     static Game* GetInstance();
     static int Shutdown();
 
     // Game layer
-    // TODO: create game config // NOLINT
+    
+    /// @brief Loads config struct
     int16_t LoadConfig();
+
+    
     int16_t Run();
 
 
@@ -48,25 +51,19 @@ class Game
     
 
     // Game Layer
-    void HandleInput();
-
-    void UserStateHandler();
-    void MainMenuHandler();
-
-    void NextTurn();
+    
+    void NextTurn(Player* player);
+    void Turn(Player** player);
     void SetupGame();
-    void Turn();
+    
     bool CheckForBust(Player* player);
     Player * FindWinner();
 
-    // InGame
-    void TransitionToInGame(); 
-    void TransitionToMainMenu();
 
     void SetConfig(const GameConfig& conf);
 
 
-    
+    void SignalShutdown();
    
 
     // GUI
@@ -76,32 +73,29 @@ class Game
     void TestDeck();
 
  public:
-    int mSelectedChoice;
+    int mSelectedChoice, mMainMenuSelection;
+    
         // Ingame
     std::vector<Player*> mPlayers;
-    Player* mDealer, *mCurrentPlayer;
-    std::queue<Player*> mTurnQueue;
-    
-    // GUI
-    GuiManager * mGuiManager;
-
-
- private:
-    bool mIsRunning;
+    Player* mDealer;    
     Deck* mDeck;
 
     UserState* mUserState;
     GameState* mGameState;
+    // GUI
+    GuiManager * mGuiManager;
+
+
+
+
+ private:
+    bool mIsRunning;
+    
 
     GameConfig config;
     
     int NO_CHOICE = -1;
 
-
-
-
-
-    // UserState user_state = UserState::Idle;
 };
 
 

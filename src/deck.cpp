@@ -2,7 +2,7 @@
 
 Card base_deck[]= 
 {
-    {Suit::CLUBS, "1"},
+    {Suit::CLUBS, "A"},
     {Suit::CLUBS, "2"},
     {Suit::CLUBS, "3"},
     {Suit::CLUBS, "4"},
@@ -14,8 +14,6 @@ Card base_deck[]=
     {Suit::CLUBS, "10"},
     {Suit::CLUBS, "J"},
     {Suit::CLUBS, "D"},
-    {Suit::CLUBS, "A"},
-    {Suit::HEARTS, "1"},
     {Suit::HEARTS, "2"},
     {Suit::HEARTS, "3"},
     {Suit::HEARTS, "4"},
@@ -28,7 +26,7 @@ Card base_deck[]=
     {Suit::HEARTS, "J"},
     {Suit::HEARTS, "D"},
     {Suit::HEARTS, "A"},
-    {Suit::SPADES, "1"},
+    {Suit::SPADES, "A"}, 
     {Suit::SPADES, "2"},
     {Suit::SPADES, "3"},
     {Suit::SPADES, "4"},
@@ -40,8 +38,7 @@ Card base_deck[]=
     {Suit::SPADES, "10"},
     {Suit::SPADES, "J"},
     {Suit::SPADES, "D"},
-    {Suit::SPADES, "A"},
-    {Suit::DIAMONDS, "1"},
+    {Suit::DIAMONDS, "A"},
     {Suit::DIAMONDS, "2"},
     {Suit::DIAMONDS, "3"},
     {Suit::DIAMONDS, "4"},
@@ -52,8 +49,7 @@ Card base_deck[]=
     {Suit::DIAMONDS, "9"},
     {Suit::DIAMONDS, "10"},
     {Suit::DIAMONDS, "J"},
-    {Suit::DIAMONDS, "D"},
-    {Suit::DIAMONDS, "A"}
+    {Suit::DIAMONDS, "D"}   
 };
 
 uint16_t base_deck_size = sizeof(base_deck)/sizeof(Card);
@@ -67,8 +63,7 @@ std::string suit_strings[]=
 };
 
 std::map<std::string, uint8_t> card_value =
-{
-    {"1",1},
+{    
     {"2",2},
     {"3",3},
     {"4",4},
@@ -78,9 +73,9 @@ std::map<std::string, uint8_t> card_value =
     {"8",8},
     {"9",9},
     {"10",10},
-    {"J",11},
-    {"D",12},
-    {"K",13},
+    {"J",10},
+    {"D",10},
+    {"K",10},
 };
 
 Card::Card(Suit suit_, std::string value_)
@@ -135,6 +130,22 @@ Deck& Deck::operator=(const Deck& other)
     return *this;
 }
 
+Deck::~Deck()
+{
+    std::vector<Card*> discard_pile;
+    for(auto card : discard_pile)
+    {
+        SAFE_DELETE(card);
+    }
+    discard_pile.clear();
+    std::vector<Card*> current_deck;
+    for(auto card : current_deck)
+    {
+        SAFE_DELETE(card);
+    }
+    current_deck.clear();
+}
+
 
 uint8_t Deck::GetCardValue(const std::string& key)
 {
@@ -175,7 +186,8 @@ void Deck::Regenerate()
 void Deck::Shuffle_n_cut(float cut_pct)
 {
     // Shuffle
-    auto rng = std::default_random_engine{};
+    std::random_device rd;
+    std::default_random_engine rng{rd()}; 
     std::ranges::shuffle(current_deck, rng);
 
     // Cut

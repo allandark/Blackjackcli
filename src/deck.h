@@ -29,6 +29,7 @@ class Deck
 public:
     Deck(uint16_t n_decks = 1 , const std::string& name_ = "Default Deck" );
     Deck(const Deck& other);
+    ~Deck();
     Deck& operator=(const Deck& other);
 
     /// @brief Generates the deck

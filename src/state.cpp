@@ -8,10 +8,76 @@ void BaseState::set_context(Game * game)
     this->mGame = game;
 }
 
+//--- InGameState ---//
+
+InGameState::InGameState(Game * game)
+{
+    mGame = game;
+    // Transition to ingame
+    mGame->mGuiManager->InGame(true);
+    mGame->SetupGame();   
+    mGame->NextTurn(mGame->mPlayers[0]);
+    // Deal cards
+    mGame->Turn(&mGame->mPlayers[0]);
+    mGame->mGuiManager->SetPlayerHand(mGame->mPlayers[0]->Hand());
+    mGame->Turn(&mGame->mDealer);
+    mGame->mGuiManager->SetDealerHand(mGame->mDealer->Hand());
+    mGame->NextTurn(mGame->mDealer);    
+}
 
 void InGameState::Update()
 {
-    mGame->UserStateHandler();
+    mGame->mUserState->Update();
+}
+
+void InGameState::HandleInput()
+{
+    mGame->mSelectedChoice = getch();
+}
+
+//--- PostGameState ---//
+
+void PostGameState::Update()    
+{
+    switch (mGame->mSelectedChoice)
+    {
+    case 10:        
+        SAFE_DELETE(mGame->mDealer);
+        for(auto player : mGame->mPlayers)
+        {
+            SAFE_DELETE( player);
+        }
+        mGame->mPlayers.clear();
+        SAFE_DELETE(mGame->mDeck);
+        mGame->SetupGame();        
+        mGame->TransitionTo(new InGameState(mGame));
+        break;
+    case 'q':        
+        mGame->TransitionTo(new MainMenuState(mGame));
+        break;
+    }
+}
+
+void PostGameState::HandleInput()
+{
+    mGame->mSelectedChoice = getch();
+    
+}
+
+//--- MainMenuState ---//
+
+MainMenuState::MainMenuState( Game * game)
+{
+    mGame = game;
+    mGame->mMainMenuSelection = 0;
+    SAFE_DELETE(mGame->mDealer);
+    for(auto player : mGame->mPlayers)
+    {
+        SAFE_DELETE( player);
+    }
+    mGame->mPlayers.clear();
+    SAFE_DELETE(mGame->mDeck);
+    mGame->mGuiManager->InGame(false);
 }
 
 void MainMenuState::Update()
@@ -20,11 +86,44 @@ void MainMenuState::Update()
     {
         // Enter is pressed
     case 10:
-        mGame->TransitionToInGame();
-        mGame->TransitionTo(new InGameState);
+        if(mGame->mMainMenuSelection == MainMenuEntry::START_GAME)
+        {            
+            mGame->TransitionTo(new InGameState(mGame));
+        }
+        else if(mGame->mMainMenuSelection == MainMenuEntry::QUIT_GAME)
+        {
+            mGame->SignalShutdown();
+        }
+
         break;
+    case 'q':
+        mGame->SignalShutdown();
+        break;
+    case KEY_DOWN:
+        mGame->mMainMenuSelection++;
+        if(mGame->mMainMenuSelection > 1)
+        {
+            mGame->mMainMenuSelection = 1;
+        }
+        mGame->mGuiManager->SetMenuSelection(mGame->mMainMenuSelection);
+        break;
+    case KEY_UP:
+        mGame->mMainMenuSelection--;
+        if(mGame->mMainMenuSelection < 0)
+        {
+            mGame->mMainMenuSelection = 0;
+        }
+        mGame->mGuiManager->SetMenuSelection(mGame->mMainMenuSelection);
+        break;
+    
     }
 }
+
+void MainMenuState::HandleInput()
+{
+    mGame->mSelectedChoice = getch();
+}
+
 
 
 
@@ -33,66 +132,64 @@ void IdleState::Update()
     switch (mGame->mSelectedChoice)
     {
         case 'h':
-            mGame->mCurrentPlayer->status = PlayerStatus::HIT;
+            mGame->mPlayers[0]->mState = PlayerState::HIT;
             mGame->TransitionTo(new WaitingState);
             break;
         case 's':
-            mGame->mCurrentPlayer->status = PlayerStatus::STAND;
+            mGame->mPlayers[0]->mState = PlayerState::STAND;            
             mGame->TransitionTo(new WaitingState);
             break;
     }
+
 
 }
 
 
 void WaitingState::Update()
 {
-    auto current_player = mGame->mCurrentPlayer;    
-    if(current_player->status == PlayerStatus::HIT &&
-            current_player->Name() != "Dealer")
+    
+    if(mGame->mPlayers[0]->mState == PlayerState::HIT )
         {
-            mGame->Turn();
-            if(mGame->CheckForBust(current_player))
+            mGame->Turn(&mGame->mPlayers[0]);
+            if(mGame->CheckForBust(mGame->mPlayers[0]))
             {
-                current_player->status = PlayerStatus::BUST;                
+                mGame->mPlayers[0]->mState = PlayerState::BUST;                
             }
-            mGame->mGuiManager->SetPlayerHand(current_player->Hand());
+            mGame->mGuiManager->SetPlayerHand(mGame->mPlayers[0]->Hand());
+            if (mGame->mPlayers[0]->mState == PlayerState::HIT ||
+                mGame->mPlayers[0]->mState == PlayerState::IDLE)
+            {
+                mGame->NextTurn(mGame->mPlayers[0]);
+                return;
+            }
         }
-        
-        current_player = mGame->mTurnQueue.front();
-        mGame->mTurnQueue.pop();    
-        if(current_player->Name() == "Dealer")
-        {
-            if( current_player->status == PlayerStatus::HIT ||
-                current_player->status == PlayerStatus::IDLE)
-            {
-                mGame->Turn();
-                current_player->DealerTurn();
-                if(mGame->CheckForBust(current_player))
-                {
-                    current_player->status = PlayerStatus::BUST;                
-                }
-                mGame->mGuiManager->SetDealerHand(current_player->Hand());
-            }
 
-            // Check if game is done
-            if((mGame->mPlayers[0]->status == PlayerStatus::BUST || 
-                mGame->mPlayers[0]->status == PlayerStatus::STAND) &&
-                (mGame->mDealer->status == PlayerStatus::BUST || 
-                mGame->mDealer->status == PlayerStatus::STAND))
-            {
-                mGame->mGuiManager->SetDealerHand(mGame->mDealer->Hand(), true);
-                Player* winner =  mGame->FindWinner();
-                mGame->mGuiManager->SetLogText(std::format("{} won the game",winner->Name()));
-                mGame->TransitionTo(new MainMenuState);
-            }
-            else 
-            {
-                mGame->NextTurn();
-            }
-   
+    if( mGame->mPlayers[0]->mState == PlayerState::BUST || 
+        mGame->mPlayers[0]->mState == PlayerState::STAND)
+    {
+        if(mGame->CheckForBust(mGame->mDealer))
+        {
+            mGame->mDealer->mState = PlayerState::BUST;                
         }
-        mGame->TransitionTo(new IdleState);
+        mGame->Turn(&mGame->mDealer);
+        mGame->mDealer->DealerTurn();
+
+        mGame->mGuiManager->SetDealerHand(mGame->mDealer->Hand());
+    }
+        
+
+    // Check if game is done
+    if((mGame->mPlayers[0]->mState == PlayerState::BUST || 
+        mGame->mPlayers[0]->mState == PlayerState::STAND) &&
+        (mGame->mDealer->mState == PlayerState::BUST || 
+        mGame->mDealer->mState == PlayerState::STAND))
+    {
+        mGame->mGuiManager->SetDealerHand(mGame->mDealer->Hand(), true);
+        Player* winner =  mGame->FindWinner();
+        mGame->mGuiManager->SetLogText(std::format("{} won the game - Press 'q' to exit or enter to play again",winner->Name()));
+        mGame->TransitionTo(new PostGameState);
+
+    }          
         
 }
 

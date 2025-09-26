@@ -15,6 +15,6 @@
 #include <format>
 
 
-#define SAFE_DELETE(ptr) if(ptr) {delete ptr;}
+#define SAFE_DELETE(ptr) if(ptr) {delete ptr; ptr = NULL;}
 
 #endif // _GLOBALS_H_

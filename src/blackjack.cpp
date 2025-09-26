@@ -1,6 +1,7 @@
 #include "blackjack.h"
 
 
+
 Game* Game::instance = nullptr;
 Game* Game::GetInstance()
 {
@@ -19,6 +20,9 @@ int Game::Shutdown()
 
 Game::Game()
 {
+
+
+
     mGuiManager = new GuiManager;
 
     // Default config
@@ -29,21 +33,30 @@ Game::Game()
     };
 
     mSelectedChoice = 0;
+    mMainMenuSelection = 0;
     mGameState = NULL;
     mUserState = NULL;
-    
+    mDealer = NULL;
+    mDeck = NULL;    
     mGuiManager->InGame(false);
-    TransitionTo(new MainMenuState);
+    TransitionTo(new MainMenuState(this));
     mIsRunning = true;
 }
 
 Game::~Game()
 {
     SAFE_DELETE(mGuiManager);
-    SAFE_DELETE(mDeck);
+    
     SAFE_DELETE(mGameState);
     SAFE_DELETE(mUserState);
-
+    for(auto player : mPlayers)
+    {
+        SAFE_DELETE(player);
+    }
+    mPlayers.clear();
+    SAFE_DELETE(mDealer);
+    SAFE_DELETE(mDeck);
+    
 
 }
 
@@ -53,15 +66,11 @@ int16_t Game::Run()
     {
         mGuiManager->Update();
         mGameState->Update();
-        HandleInput();
+        mGameState->HandleInput();
     }
     return 0;
 }
 
-void Game::HandleInput()
-{
-    mSelectedChoice = getch();
-}
 
 void Game::TransitionTo(GameState * state)
 {
@@ -90,18 +99,34 @@ void Game::SetConfig(const GameConfig& conf)
     config.cut_pct = conf.cut_pct;
 }
 
-
-void Game::NextTurn()
+void Game::SignalShutdown()
 {
-    for(auto p : mPlayers)
-    {        
-        mTurnQueue.push(p);
-    }
-    mTurnQueue.push(mDealer);
+    mIsRunning = false;
+}
 
-    mCurrentPlayer = mTurnQueue.front();
-    mTurnQueue.pop();    
-    mGuiManager->SetLogText(std::format("{}'s turn - Hit(h) or Stand(s)?",mCurrentPlayer->Name()));
+
+void Game::NextTurn(Player* player)
+{
+
+    switch(player->mState )
+    {
+        case PlayerState::STAND:
+            mGuiManager->SetLogText(std::format("{} chose Stand!",player->Name()));
+            TransitionTo(new WaitingState);
+            break;
+        case PlayerState::BUST:
+            mGuiManager->SetLogText(std::format("{} is bust!", player->Name()));
+            TransitionTo(new WaitingState);
+            break;
+        case PlayerState::IDLE:
+        case PlayerState::HIT:
+            mGuiManager->SetLogText(std::format("{}'s turn - Hit(h) or Stand(s)?",player->Name()));
+
+            TransitionTo(new IdleState);
+            break;
+    }
+
+    
     
 }
 void Game::SetupGame()
@@ -115,17 +140,13 @@ void Game::SetupGame()
         Player* p = new Player(ss.str());
         mPlayers.push_back(p);        
     }
+    
     // Build deck
     mDeck = new Deck(config.n_decks);
     mDeck->Regenerate();
     mDeck->Shuffle_n_cut(config.cut_pct);
 }
 
-
-void Game::UserStateHandler()
-{
-    mUserState->Update();
-}
 
 
 bool Game::CheckForBust(Player* player)
@@ -152,43 +173,19 @@ Player * Game::FindWinner()
 }
 
 
-void Game::TransitionToInGame()
+void Game::Turn(Player** player)
 {
-    mGuiManager->InGame(true);
-    SetupGame();   
-    NextTurn();
-    // Deal cards
-    Turn();
-    mGuiManager->SetPlayerHand(mCurrentPlayer->Hand());
-    mCurrentPlayer = mTurnQueue.front();
-    mTurnQueue.pop();
-    Turn();
-    mGuiManager->SetDealerHand(mCurrentPlayer->Hand());
-    NextTurn();    
-    TransitionTo(new IdleState);
-}
-
-void Game::TransitionToMainMenu()
-{
-    SAFE_DELETE(mDealer);
-    for(auto player : mPlayers)
+    if((*player)->mState == PlayerState::STAND)
     {
-        SAFE_DELETE( player);
+        return;
     }
-    mPlayers.clear();
-    SAFE_DELETE(mDeck);
-    mGuiManager->InGame(false);
-}
-
-void Game::Turn()
-{
-    if(mCurrentPlayer->first_turn){
-        mCurrentPlayer->GiveCard(mDeck->PickCard());
-        mCurrentPlayer->first_turn = false;
+    if((*player)->mFirstTurn){
+        (*player)->GiveCard(mDeck->PickCard());
+        (*player)->mFirstTurn = false;
     }
-    mCurrentPlayer->GiveCard(mDeck->PickCard());
-    uint8_t value = mCurrentPlayer->CalculateValue();
-    mCurrentPlayer->status = PlayerStatus::IDLE;   
+    (*player)->GiveCard(mDeck->PickCard());
+    uint8_t value = (*player)->CalculateValue();
+    (*player)->mState = PlayerState::IDLE;   
 }
 
 

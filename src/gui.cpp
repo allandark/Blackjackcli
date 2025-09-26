@@ -1,5 +1,6 @@
 #include "gui.h"
 #include "deck.h"
+#include "fix_cp.h"
 
 UIInGameState::UIInGameState(const UIInGameState& other)
 {
@@ -97,6 +98,7 @@ void GuiInGameScreen::Update()
 void GuiInGameScreen::Show(bool show) 
 {
     mShow = show;
+    mInGameState.initialized = false; // Force redraw
 }
 
 
@@ -190,7 +192,7 @@ void GuiInGameScreen::DrawCard( Card* card, int id, bool face_up, bool player)
         mvwprintw(win, 1, 1, "%s", card->value.c_str());
         std::string suit = Deck::GetSuitString( card->suit).c_str();
         mvwprintw(win, mCardHeight/2, mCardWidth/2 - (int)suit.length()/2, "%s", suit.c_str());
-        mvwprintw(win, mCardHeight - 2, mCardWidth - 2, "%s", card->value.c_str());        
+        mvwprintw(win, mCardHeight - 2, mCardWidth - 3, "%s", card->value.c_str());        
   
         if( card->suit == Suit::CLUBS || 
             card->suit == Suit::DIAMONDS)
@@ -250,7 +252,15 @@ void GuiInGameScreen::DrawDealerHand()
         }
         else 
         {
-            DrawCard(mInGameState.dealerHand[i], i, false, false);
+            if(i == 1)
+            {
+                DrawCard(mInGameState.dealerHand[i], i, true, false);
+            }
+            else
+            {
+                DrawCard(mInGameState.dealerHand[i], i, false, false);
+            }
+            
         }
     }
 }
@@ -300,11 +310,16 @@ void GuiInGameMenu::Update()
     if(mSelected != mPreviousSelected)
     {
         DrawMenu();
+        mPreviousSelected = mSelected;
     }
 }
 void GuiInGameMenu::Show(bool show)
 {
     mShow = show;
+    // Force Redraw
+    mSelected = 0;
+    mPreviousSelected = -1;
+
 }
 
 void GuiInGameMenu::SetMenuSelection(int selected)
@@ -328,15 +343,31 @@ void GuiInGameMenu::DrawMenu()
 {
     std::string title_str  = "Blackjack CLI";
     std::string start_game_str = "Start Game";
+    std::string quit_game_str =   "Quit Game";
     int x_center_offset = mWinWidth / 2 ; 
     mvwprintw(mWindow, 1,x_center_offset - (int)title_str.length()/2, title_str.c_str());
-    wattr_on(mWindow, A_REVERSE,0);
-    mvwprintw(mWindow, 4, x_center_offset- (int)start_game_str.length()/2, start_game_str.c_str());
-    wattr_off(mWindow, A_REVERSE,0);
+    DrawTextHeighlighted(   &mWindow, 
+                            x_center_offset - (int)title_str.length()/2,3,
+                            start_game_str, mSelected == 0 ? true : false  );
+    DrawTextHeighlighted(   &mWindow, 
+                            x_center_offset - (int)title_str.length()/2,5,
+                            quit_game_str, mSelected == 1 ? true : false  );
     refresh();
     wrefresh(mWindow);
 }
 
+void GuiInGameMenu::DrawTextHeighlighted(WINDOW** win, int x, int y,std::string str, bool highlight)
+{
+    if(highlight) 
+    {
+        wattr_on(*win, A_REVERSE,0);
+    }
+    mvwprintw(*win, y, x, str.c_str());
+    if(highlight) 
+    {
+        wattr_off(*win, A_REVERSE,0);
+    }
+}
 
 
 GuiManager::GuiManager()
@@ -347,6 +378,7 @@ GuiManager::GuiManager()
     halfdelay(1); // 100 ms input delay  
     noecho();
     start_color();
+    keypad(stdscr, TRUE);
     getmaxyx(stdscr, mScreenHeight, mScreenWidth);
 
     mInGameScreen = new GuiInGameScreen;
@@ -377,8 +409,8 @@ void GuiManager::InGame(bool in_game)
         mInGameScreen->RegenerateScreen();
     } else 
     {
-        mInGameMenu->Show(true);
         mInGameScreen->Show(false);
+        mInGameMenu->Show(true);
         mInGameMenu->RegenerateScreen();
     }
     mInGame = in_game;
@@ -405,4 +437,10 @@ void GuiManager::SetLogText(const std::string& str)
 {
     mInGameScreen->SetLogText(str);
 }
+
+void GuiManager::SetMenuSelection(int selected)
+{
+    mInGameMenu->SetMenuSelection(selected); 
+}
+
 

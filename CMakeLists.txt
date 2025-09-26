@@ -17,6 +17,7 @@ add_subdirectory(${PDCURSES_SUBMODULE})
 
 
 set(SOURCE_FILES 
+    src/fix_cp.cpp
     src/state.cpp
     src/player.cpp
     src/gui.cpp

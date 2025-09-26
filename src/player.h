@@ -4,7 +4,8 @@
 #include "deck.h"
 #include "state.h"
 
-enum PlayerStatus
+/// @brief 
+enum PlayerState
 {
     IDLE,
     HIT,
@@ -34,12 +35,14 @@ public:
  
     inline const std::string& Name() {return mName;}
     inline const std::vector<Card*> Hand() { return mHand;}
-    PlayerStatus status;
+    PlayerState mState;
 
-    bool first_turn = true;
+    bool mFirstTurn = true;
+    
 private:
     std::vector<Card*> mHand;
     std::string mName;
+    
     
     
 
