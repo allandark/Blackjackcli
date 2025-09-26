@@ -16,6 +16,8 @@ file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/utils/CMakeLists.txt"
 add_subdirectory(${PDCURSES_SUBMODULE})
 
 
+
+
 set(SOURCE_FILES 
     src/fix_cp.cpp
     src/state.cpp
@@ -24,6 +26,7 @@ set(SOURCE_FILES
     src/deck.cpp
     src/blackjack.cpp
     src/main.cpp
+    blackjackcli.rc
 )
 
 add_executable(Blackjackcli ${SOURCE_FILES})
