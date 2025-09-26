@@ -50,6 +50,7 @@ void PostGameState::Update()
         mGame->mPlayers.clear();
         SAFE_DELETE(mGame->mDeck);
         mGame->SetupGame();        
+        mGame->TransitionTo(new IdleState);
         mGame->TransitionTo(new InGameState(mGame));
         break;
     case 'q':        

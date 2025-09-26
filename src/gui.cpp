@@ -307,6 +307,11 @@ void GuiInGameMenu::Update()
     {
         return;
     }
+    if(is_termresized())
+    {
+        RegenerateScreen();
+    }
+
     if(mSelected != mPreviousSelected)
     {
         DrawMenu();

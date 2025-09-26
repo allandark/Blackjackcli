@@ -28,7 +28,7 @@ Game::Game()
     // Default config
     config = {
         .n_players = 1,
-        .n_decks = 1,
+        .n_decks = 2,
         .cut_pct = 0.1f
     };
 
@@ -145,6 +145,7 @@ void Game::SetupGame()
     mDeck = new Deck(config.n_decks);
     mDeck->Regenerate();
     mDeck->Shuffle_n_cut(config.cut_pct);
+
 }
 
 
