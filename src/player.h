@@ -4,7 +4,7 @@
 #include "deck.h"
 #include "state.h"
 
-/// @brief 
+/// @brief The state a player can have
 enum PlayerState
 {
     IDLE,
@@ -13,6 +13,7 @@ enum PlayerState
     BUST
 };
 
+/// @brief Class for encapsulating player functionality
 class Player
 {
 public:
@@ -30,13 +31,18 @@ public:
     /// @param card 
     void GiveCard( Card* card);
 
+    /// @brief Determines whether the dealer will stand or hit
     void DealerTurn();
 
- 
+    /// @brief Get player name
+    /// @return string
     inline const std::string& Name() {return mName;}
+    /// @brief Get player hand
+    /// @return Vector of card references
     inline const std::vector<Card*> Hand() { return mHand;}
+    
+    
     PlayerState mState;
-
     bool mFirstTurn = true;
     
 private:

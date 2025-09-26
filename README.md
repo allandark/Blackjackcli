@@ -1,12 +1,21 @@
 # Blackjack Game
+Console version of Blackjack implemented with the use of [PDCurses](https://github.com/wmcbrine/PDCurses.git) for GUI. This game is implemented in C++ and is for Windows platform only.  
 
-
+### Game features
+- Main Menu  
+- Repeatable game
+- 2 Decks used
+- Cut and shuffle deck
+### Demo
+![demo image](docs/imgs/demo01.png "Demo")
 
 ## Setup
 ### Dependencies
+- Windows
 - CMake
-- Powershell
+- Powershell/CommandPrompt
 - MSVC compiler
+- C++20
 
 ### Build
 Setup git repo
@@ -21,8 +30,10 @@ Go to root dir of repo
 New-Item build -ItemType Directory
 cd build
 cmake ../
-cmake --build . --config Debug --target ALL_BUILD -j 16 
+cmake --build . --config Release --target ALL_BUILD -j 16 
 ```
+### Run
+To run the game go to: **{root_dir}/build/Release** and then either dobble click on **Blackjackcli.exe** or run it from PowerShell or CommandPrompt.
 
 ### Docs
 To generate documentation call:

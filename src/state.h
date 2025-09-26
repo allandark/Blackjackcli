@@ -13,25 +13,26 @@ protected:
 public:
     virtual ~BaseState() = default;
 
-    /// @brief Set the game ptr as context for the states
+    /// @brief Set the game ptr as context for the states.
     /// @param game ptr to the game
     void set_context( Game * game);
 
-    /// @brief Update function to be called in the main loop
+    /// @brief Update function to be called in the main loop.
     virtual void Update() = 0;
     
 
 };
 
-/// @brief Class implementing the top level game states
+/// @brief Class implementing the top level game states.
 class GameState : public BaseState 
 {
 public:
-    /// @brief 
+    /// @brief Input Function to poll key events.
     virtual void HandleInput() = 0;
 };
 
 
+/// @brief Top level game state implementation for ingame.
 class InGameState : public GameState
 {
 public:
@@ -40,6 +41,7 @@ public:
     virtual void HandleInput() override;
 };
 
+/// @brief Top level game state implementation for post game.
 class PostGameState :  public GameState
 {
 public:
@@ -48,6 +50,7 @@ public:
     virtual void HandleInput() override;
 };
 
+/// @brief Top level game state implementation for main menu.
 class MainMenuState : public GameState
 {
 public:
@@ -57,15 +60,17 @@ public:
 };
 
 
-
+/// @brief Parent class for the user input state. This is for handling wheter waiting for user action or not.
 class UserState : public BaseState {};
 
+/// @brief Implementation of the idle state. This is when the game waits for user input.
 class IdleState : public UserState
 {
 public:
     void Update() override;
 };
 
+/// @brief  Implementation of the waiting state. This is when the user waits for game proceed.
 class WaitingState : public UserState
 {
 public:

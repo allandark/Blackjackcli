@@ -8,7 +8,7 @@
 // Forward declarations
 struct Card;
 
-
+/// @brief The Immediate UI state
 class UIInGameState
 {
 public:
@@ -26,10 +26,15 @@ public:
     bool operator!=(const UIInGameState& other);
 };
 
+/// @brief Base class for full screen UI
 class GuiScreen
 {
 public:
+    /// @brief Update function to run once every game loop
     virtual void Update() = 0;
+
+    /// @brief Make UI screen visible
+    /// @param show screen
     virtual void Show(bool show) = 0;
 protected:
     virtual void CreateWindow(WINDOW** win,int height,int width, int y, int x );
@@ -37,6 +42,7 @@ protected:
     bool mShow;
 };
 
+/// @brief Ingame UI Screen implementation
 class GuiInGameScreen : public GuiScreen
 {
 public:
@@ -44,9 +50,20 @@ public:
     virtual void Update() override;
     virtual void Show(bool show) override;
 
+    /// @brief Set the dealer hand as UI cards, Second card is always revealed
+    /// @param hand 
+    /// @param revealed reveal all dealer cards
     void SetDealerHand(std::vector<Card*> hand , bool revealed = false); 
+
+    /// @brief Set the player hand as UI cads
+    /// @param hand 
     void SetPlayerHand(std::vector<Card*> hand);
+
+    /// @brief Set the text in the bottom panel
+    /// @param str text to display
     void SetLogText(const std::string& str);
+
+    /// @brief Rebuild the screen UI elements
     void RegenerateScreen();
 private:
     
@@ -71,10 +88,11 @@ private:
 
 enum MainMenuEntry
 {
-    START_GAME = 0,
+    START_GAME,
     QUIT_GAME
 };
 
+/// @brief UI screen for the Main Menu
 class GuiInGameMenu : public GuiScreen
 {
 public:
@@ -82,7 +100,11 @@ public:
     virtual void Update() override;
     virtual void Show(bool show) override;
 
+    /// @brief Set which menu item is selected
+    /// @param selected integer representing the index of the menu item
     void SetMenuSelection(int selected);
+
+    /// @brief Rebuild the complete UI screen
     void RegenerateScreen();
 private:
     
@@ -94,20 +116,38 @@ private:
     int mWinHeight, mWinWidth;
 };
 
+/// @brief Main UI Manger
 class GuiManager 
 {
 public:
     GuiManager();
     ~GuiManager();
 
+    /// @brief Update function to be called in the main loop
     void Update();
+
+    /// @brief Full screen clear
     void Clear();
 
+    /// @brief Pass through to GuiInGameScreen 
+    /// @param hand 
+    /// @param revealed 
     void SetDealerHand(std::vector<Card*> hand , bool revealed = false); 
+
+    /// @brief Pass through to GuiInGameScreen
+    /// @param hand 
     void SetPlayerHand(std::vector<Card*> hand);
+
+    /// @brief Pass through to GuiInGameScreen
+    /// @param str 
     void SetLogText(const std::string& str);
+
+    /// @brief Pass through to GuiInGameMenu
+    /// @param selected 
     void SetMenuSelection(int selected);
 
+    /// @brief Sets whether the game is in Main menu or Ingame state
+    /// @param in_game 
     void InGame(bool in_game);
 
 private:

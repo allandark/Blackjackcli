@@ -185,7 +185,6 @@ void Game::Turn(Player** player)
         (*player)->mFirstTurn = false;
     }
     (*player)->GiveCard(mDeck->PickCard());
-    uint8_t value = (*player)->CalculateValue();
     (*player)->mState = PlayerState::IDLE;   
 }
 

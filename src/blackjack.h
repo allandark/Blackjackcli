@@ -28,6 +28,7 @@ class Game
     Game();
     ~Game();
 
+    /// @brief Singleton instance
     static Game* instance;
 
  public:
@@ -42,48 +43,60 @@ class Game
     /// @brief Loads config struct
     int16_t LoadConfig();
 
-    
+    /// @brief The main game loop.
+    /// @return Non zero if an error occurred.
     int16_t Run();
 
-
+    /// @brief Switch state
+    /// @param state game state
     void TransitionTo(GameState * state);
+
+    /// @brief Switch state
+    /// @param state user state
     void TransitionTo(UserState * state);
     
 
-    // Game Layer
+    // Blackjack methods
     
+    /// @brief Proceeds to next turn
+    /// @param player pointer to the player to perform next turn
     void NextTurn(Player* player);
+
+    /// @brief Deals card to player
+    /// @param player pointer to pointer of player
     void Turn(Player** player);
+
+    /// @brief Reinitialize the ingame state 
     void SetupGame();
     
+    /// @brief Check whether player cards exceed 21 
+    /// @param player 
+    /// @return true if bust
     bool CheckForBust(Player* player);
+
+    /// @brief Determines whether the player or dealer wins the game
+    /// @return Pointer to the winner
     Player * FindWinner();
 
-
+    /// @brief Sets the configuration for the game
+    /// @param conf config struct
     void SetConfig(const GameConfig& conf);
 
-
+    /// @brief Signal application to shutdown gracefully
     void SignalShutdown();
    
-
-    // GUI
-    void Draw();
-
-        // TEMP:
-    void TestDeck();
-
  public:
-    int mSelectedChoice, mMainMenuSelection;
-    
-        // Ingame
+    // GUI
+    int mSelectedChoice, mMainMenuSelection; // choices
+    GuiManager * mGuiManager;
+    // Ingame
     std::vector<Player*> mPlayers;
     Player* mDealer;    
     Deck* mDeck;
-
+    // State
     UserState* mUserState;
     GameState* mGameState;
-    // GUI
-    GuiManager * mGuiManager;
+
 
 
 

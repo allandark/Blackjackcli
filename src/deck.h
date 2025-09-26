@@ -2,6 +2,7 @@
 #define _DECK_H_
 #include "globals.h"
 
+/// @brief Card suits
 enum Suit
 {
     SPADES = 0,
@@ -10,20 +11,31 @@ enum Suit
     CLUBS
 };
 
-
+/// @brief Card representation
 struct Card
 {
-    Suit suit;
+    Suit suit;  
     std::string value;
 
-    std::string ToString();
+    /// @brief Get string representation of card
+    /// @return string
+    std::string ToString(); 
+
+    /// @brief Card constructor
+    /// @param suit_ 
+    /// @param value_ 
     Card(Suit suit_, std::string value_);
+
+    /// @brief Copy constructor
+    /// @param other 
     Card(const Card& other);
+
+    /// @brief Assingment overloading
+    /// @param other 
     Card& operator=(const Card& other);
-    
 };
 
-
+/// @brief Class for handling deck functionality such as shuffle
 class Deck
 {
 public:
@@ -55,7 +67,14 @@ public:
     /// @return string
     std::string ToString();
 
+    /// @brief Get the integer value of a card string
+    /// @param string
+    /// @return uint8 value
     static uint8_t GetCardValue(const std::string&);
+
+    /// @brief Get string from suit enum
+    /// @param suit 
+    /// @return string
     static std::string GetSuitString(Suit suit);
 
 private:
